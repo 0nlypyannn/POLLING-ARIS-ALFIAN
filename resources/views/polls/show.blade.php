@@ -20,23 +20,33 @@
     <div class="container mx-auto px-4 py-8 max-w-4xl">
         <div class="bg-white rounded-lg shadow p-6 mb-6">
             <h2 class="text-xl font-semibold mb-4">Pertanyaan dan Jawaban</h2>
-            
+
             @foreach($poll->questions as $index => $question)
-                <div class="mb-6 pb-6 {{ !$loop->last ? 'border-b' : '' }}">
+                <div class="mb-6 pb-6 {{ !$loop->last ? 'border-b' : '' }}" 
+                     x-data="{ selected: [] }"> {{-- ubah dari 1 value jadi array --}}
                     <div class="flex items-start mb-3">
                         <span class="bg-blue-100 text-blue-800 rounded-full w-8 h-8 flex items-center justify-center font-semibold mr-3 flex-shrink-0">
                             {{ $index + 1 }}
                         </span>
                         <h3 class="text-lg font-medium text-gray-800">{{ $question->text }}</h3>
                     </div>
-                    
+
                     <div class="ml-11 space-y-2">
                         @foreach($question->answers as $answerIndex => $answer)
-                            <div class="flex items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
-                                <span class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center mr-3 flex-shrink-0">
-                                    <span class="text-xs text-gray-600">{{ chr(65 + $answerIndex) }}</span>
+                            <div 
+                                class="flex items-center p-3 rounded-lg cursor-pointer transition border select-none"
+                                :class="selected.includes({{ $answerIndex }}) 
+                                    ? 'bg-blue-100 border-blue-500 text-blue-700' 
+                                    : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700'"
+                                @click="selected.includes({{ $answerIndex }}) 
+                                    ? selected = selected.filter(i => i !== {{ $answerIndex }}) 
+                                    : selected.push({{ $answerIndex }})"
+                            >
+                                <span class="w-6 h-6 rounded-md border-2 border-gray-300 flex items-center justify-center mr-3 flex-shrink-0"
+                                      :class="selected.includes({{ $answerIndex }}) ? 'bg-blue-500 border-blue-500 text-white' : ''">
+                                    <span class="text-xs font-bold">{{ chr(65 + $answerIndex) }}</span>
                                 </span>
-                                <span class="text-gray-700">{{ $answer->text }}</span>
+                                <span>{{ $answer->text }}</span>
                             </div>
                         @endforeach
                     </div>
